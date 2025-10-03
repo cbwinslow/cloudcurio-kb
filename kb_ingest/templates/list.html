@@ -1,0 +1,32 @@
+
+<!doctype html>
+<meta charset="utf-8"/>
+<title>{{ title }} - List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family: ui-sans-serif, system-ui; margin:2rem; background:#0b0b0f; color:#e5f4ff}
+a{color:#8ab4ff} table{width:100%; border-collapse:collapse}
+th,td{padding:.6rem; border-bottom:1px solid #1b2440} th{text-align:left; color:#8ab4ff}
+form{display:inline} button{padding:.3rem .6rem; border-radius:.4rem; background:#ff5370; color:white; border:none; cursor:pointer}
+</style>
+<h1>{{ title }}</h1>
+<p><a href="/">← Back</a></p>
+<table>
+  <thead><tr><th>ID</th><th>Title</th><th>Source</th><th>Tags</th><th>ETag</th><th>Last-Modified</th><th>Created</th>{% if allow_delete %}<th>Actions</th>{% endif %}</tr></thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.title }}</td>
+        <td><a href="{{ r.source }}" target="_blank">{{ r.source }}</a></td>
+        <td>{{ r.tags }}</td>
+        <td>{{ r.etag }}</td>
+        <td>{{ r.last_modified }}</td>
+        <td>{{ r.created_at }}</td>
+        {% if allow_delete %}
+        <td><form method="post" action="/docs/delete/{{ r.id }}"><button>Delete</button></form></td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

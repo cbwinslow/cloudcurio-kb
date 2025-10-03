@@ -1,0 +1,60 @@
+
+<!doctype html>
+<meta charset="utf-8"/>
+<title>{{ title }}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family: ui-sans-serif, system-ui; margin:2rem; background:#0b0b0f; color:#e5f4ff}
+h1{color:#8ab4ff} input,textarea{width:100%; padding:.6rem; border-radius:.5rem; border:1px solid #222; background:#111; color:#e5f4ff}
+button{padding:.6rem 1rem; border-radius:.5rem; background:#7c4dff; color:white; border:none; cursor:pointer}
+a{color:#8ab4ff}.card{background:#0f1320; padding:1rem; border-radius:1rem; margin-bottom:1rem; box-shadow:0 0 0 1px #1b2440}
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:1rem} @media (max-width: 900px){ .grid{ grid-template-columns:1fr } }
+</style>
+<h1>{{ title }}</h1>
+<div class="grid">
+  <div class="card">
+    <h2>Ingest URL</h2>
+    <form onsubmit="return ingestURL(event)">
+      <label>URL</label><input id="u_url" placeholder="https://example.com/docs"/>
+      <label>Tags (comma-separated)</label><input id="u_tags" placeholder="public,docs"/>
+      <label><input type="checkbox" id="u_force"/> Force re-ingest</label>
+      <button>Ingest</button>
+    </form>
+    <pre id="u_out"></pre>
+  </div>
+  <div class="card">
+    <h2>Paste Text</h2>
+    <form onsubmit="return ingestPaste(event)">
+      <label>Source Label</label><input id="p_source" placeholder="My Notes"/>
+      <label>Tags</label><input id="p_tags" placeholder="internal,guide"/>
+      <label>Text</label><textarea id="p_text" rows="10" placeholder="Paste documentation here..."></textarea>
+      <button>Ingest</button>
+    </form>
+    <pre id="p_out"></pre>
+  </div>
+</div>
+<div class="card"><h2>Utilities</h2>
+  <p><a href="/docs/list">List latest documents</a> · <a href="/export/jsonl">Export JSONL</a> · <a href="/docs">OpenAPI</a></p>
+</div>
+<script>
+async function ingestURL(e){
+  e.preventDefault();
+  const r = await fetch('/api/ingest/url', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+    url: document.getElementById('u_url').value,
+    tags: document.getElementById('u_tags').value,
+    force: document.getElementById('u_force').checked
+  })});
+  document.getElementById('u_out').textContent = JSON.stringify(await r.json(), null, 2);
+  return false;
+}
+async function ingestPaste(e){
+  e.preventDefault();
+  const r = await fetch('/api/ingest/paste', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+    source: document.getElementById('p_source').value,
+    text: document.getElementById('p_text').value,
+    tags: document.getElementById('p_tags').value
+  })});
+  document.getElementById('p_out').textContent = JSON.stringify(await r.json(), null, 2);
+  return false;
+}
+</script>

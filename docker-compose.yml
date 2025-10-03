@@ -1,0 +1,10 @@
+
+services:
+  kb:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      - SQLITE_PATH=/data/kb.sqlite3
+      - ADMIN_ALLOW_DELETE=False
+    volumes: ["kbdata:/data"]
+volumes: { kbdata: {} }
